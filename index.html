@@ -872,6 +872,27 @@
   var autoNextTimer = null;
   var autoNextSec = 0;
   var wsConnected = false;
+  var uiScale = 100;
+
+  function applyUiScale() {
+    var root = document.getElementById("root");
+    if (!root) return;
+    var s = parseInt(uiScale, 10);
+    if (isNaN(s) || s < 70 || s > 130) s = 100;
+    uiScale = s;
+    if (s === 100) {
+      root.style.zoom = "";
+      root.style.webkitTransform = "";
+      root.style.webkitTransformOrigin = "";
+      root.style.transform = "";
+      root.style.transformOrigin = "";
+      root.style.width = "";
+    } else {
+      root.style.zoom = (s / 100);
+      root.style.webkitTransform = "";
+      root.style.transform = "";
+    }
+  }
 
   function showNotice(msg) {
     noticeMsg = msg;
@@ -1982,7 +2003,8 @@
         groups: groups,
         tournament: tournament,
         activeBracketMatchId: activeBracketMatchId,
-        activeGroupMatchRef: activeGroupMatchRef
+        activeGroupMatchRef: activeGroupMatchRef,
+        uiScale: uiScale
       }));
     } catch (e) {}
   }
@@ -2015,6 +2037,12 @@
       if (getParam("server")) serverEnabled = true;
       else if (data.serverEnabled !== undefined) serverEnabled = !!data.serverEnabled;
       if (data.serverNextMatch) serverNextMatch = data.serverNextMatch;
+      if (data.uiScale !== undefined) {
+        var loadedScale = parseInt(data.uiScale, 10);
+        if (!isNaN(loadedScale) && loadedScale >= 70 && loadedScale <= 130) {
+          uiScale = loadedScale;
+        }
+      }
     } catch (e) {}
   }
 
@@ -2070,6 +2098,14 @@
       render();
       saveLocal();
       syncToServer(false);
+    },
+    setUiScale: function(val) {
+      var s = parseInt(val, 10);
+      if (isNaN(s) || s < 70 || s > 130) s = 100;
+      uiScale = s;
+      applyUiScale();
+      saveLocal();
+      render();
     },
     setServerMode: function(val) {
       serverMode = val || "auto";
@@ -2164,6 +2200,15 @@
       render();
       saveLocal();
       syncToServer(false);
+    },
+    resetMatch: function() {
+      resetMatchState();
+      syncActiveMatch();
+      settingsOpen = false;
+      render();
+      saveLocal();
+      syncToServer(false);
+      showNotice("Match gereset.");
     },
     ready: function(p) {
       if (p === 1) p1Ready = !p1Ready;
@@ -2290,7 +2335,20 @@
       h += '<option value="701"' + (config.startingScore === 701 ? ' selected' : '') + '>701</option>';
       h += '</select>';
       h += '<button class="sm-btn" onclick="window._d.applySettings()" style="margin-right:6px;">Save</button>';
-      h += '<button class="sm-btn sm-btn-gray" onclick="window._d.newMatch()">New Leg</button>';
+      h += '<button class="sm-btn sm-btn-gray" onclick="window._d.newMatch()" style="margin-right:6px;">New Leg</button>';
+      h += '<button class="sm-btn" style="background:#8f2f2f;border-color:#c94c4c;color:#ffffff;" onclick="window._d.resetMatch()">Reset Match</button>';
+      h += '</div>';
+      h += '<div style="margin-top:8px;border-top:1px solid #2b4038;padding-top:8px;text-align:center;">';
+      h += '<span style="font-weight:bold;margin-right:6px;">UI Schaal:</span>';
+      h += '<select onchange="window._d.setUiScale(this.value)">';
+      h += '<option value="70"' + (uiScale === 70 ? ' selected' : '') + '>70%</option>';
+      h += '<option value="80"' + (uiScale === 80 ? ' selected' : '') + '>80%</option>';
+      h += '<option value="90"' + (uiScale === 90 ? ' selected' : '') + '>90%</option>';
+      h += '<option value="100"' + (uiScale === 100 ? ' selected' : '') + '>100%</option>';
+      h += '<option value="110"' + (uiScale === 110 ? ' selected' : '') + '>110%</option>';
+      h += '<option value="120"' + (uiScale === 120 ? ' selected' : '') + '>120%</option>';
+      h += '<option value="130"' + (uiScale === 130 ? ' selected' : '') + '>130%</option>';
+      h += '</select>';
       h += '</div>';
       if (!isStandaloneApp()) {
         h += '<div style="margin-top:8px;border-top:1px solid #2b4038;padding-top:8px;text-align:center;">';
@@ -2569,6 +2627,7 @@
     }
 
     root.innerHTML = h;
+    applyUiScale();
   }
 
   loadLocal();
