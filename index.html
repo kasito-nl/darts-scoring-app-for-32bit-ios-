@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Darts Score">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0f1714">
+<link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f1714'/%3E%3Ccircle cx='90' cy='90' r='70' fill='%231a2823' stroke='%23e09f3e' stroke-width='6'/%3E%3Ccircle cx='90' cy='90' r='50' fill='none' stroke='%2352d1a0' stroke-width='8'/%3E%3Ccircle cx='90' cy='90' r='28' fill='%23e09f3e'/%3E%3Ccircle cx='90' cy='90' r='12' fill='%238f2f2f'/%3E%3C/svg%3E">
+<title>Darts Scorekeeper (iPad 1)</title>
+<style type="text/css">
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0f1714;
+    color: #f1f5f3;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    width: 100%;
+    height: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .app {
+    width: 100%;
+    max-width: 768px;
+    margin: 0 auto;
+    background: #141e1a;
+    border-left: 1px solid #24362f;
+    border-right: 1px solid #24362f;
+    min-height: 100%;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+  }
+  td, th {
+    padding: 0;
+    vertical-align: middle;
+  }
+  /* Header scoreboard */
+  .hdr-table {
+    background: #1a2823;
+    border-bottom: 2px solid #2b4038;
+  }
+  .hdr-pcell {
+    width: 39%;
+    cursor: pointer;
+    text-align: center;
+    padding: 6px 4px;
+  }
+  .hdr-side {
+    width: 11%;
+    background: #141e1a;
+    text-align: center;
+    padding: 4px 2px;
+  }
+  .hdr-card {
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent;
+  }
+  .hdr-card-active {
+    border-color: #e09f3e;
+    background: #22352e;
+  }
+  .hdr-card-idle {
+    border-color: #24362f;
+    background: #16221d;
+  }
+  .pname {
+    padding: 6px 4px;
+    font-size: 18px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.5px;
+  }
+  .pname-active {
+    background: #e09f3e;
+    background: -webkit-gradient(linear, left top, left bottom, from(#eeb355), to(#c98727));
+    color: #101815;
+  }
+  .pname-idle {
+    background: #1c2b25;
+    color: #7c968b;
+  }
+  .pscore {
+    padding: 10px 4px;
+    font-size: 58px;
+    font-weight: bold;
+    line-height: 1;
+    letter-spacing: -2px;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .pscore-active {
+    background: #22352e;
+    color: #fff6e5;
+  }
+  .pscore-idle {
+    background: #16221d;
+    color: #93aba0;
+  }
+  .turn-lbl {
+    font-size: 9px;
+    font-weight: bold;
+    color: #7c968b;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .turn-badge {
+    width: 44px;
+    height: 44px;
+    line-height: 40px;
+    margin: 4px auto 0 auto;
+    border-radius: 22px;
+    -webkit-border-radius: 22px;
+    background: #24362f;
+    border: 2px solid #e09f3e;
+    color: #fff6e5;
+    font-size: 22px;
+    font-weight: bold;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .sync-tag {
+    font-size: 9px;
+    font-family: "Courier New", Courier, monospace;
+    color: #7c968b;
+    font-weight: bold;
+  }
+  .sync-ok {
+    color: #52d1a0;
+  }
+  .sync-err {
+    color: #f26a6a;
+  }
+  .sync-wait {
+    color: #f0c05a;
+  }
+  /* Turn history */
+  .hist-wrap {
+    background: #141e1a;
+    padding: 6px 0;
+  }
+  .hist-row td {
+    height: 42px;
+    line-height: 42px;
+    font-family: "Courier New", Courier, monospace;
+    border-bottom: 1px solid #1d2b25;
+  }
+  .hist-p1 {
+    width: 39%;
+    text-align: right;
+    padding-right: 14px;
+    font-size: 26px;
+    font-weight: bold;
+    color: #b7cbc2;
+    border-right: 1px solid #24362f;
+  }
+  .hist-num {
+    width: 11%;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    color: #5e786d;
+  }
+  .hist-p2 {
+    width: 39%;
+    text-align: left;
+    padding-left: 14px;
+    font-size: 26px;
+    font-weight: bold;
+    color: #b7cbc2;
+    border-left: 1px solid #24362f;
+  }
+  .hist-arrow {
+    color: #e09f3e;
+    font-size: 20px;
+  }
+  .hist-bust {
+    color: #f26a6a;
+  }
+  .hist-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 5px;
+    -webkit-border-radius: 5px;
+    background: #e09f3e;
+    vertical-align: middle;
+  }
+  /* Status bar */
+  .status-bar {
+    background: #1e312a;
+    border-top: 1px solid #2f493f;
+    border-bottom: 1px solid #0e1613;
+    color: #e7f0ec;
+  }
+  .status-bar td {
+    padding: 5px 8px;
+  }
+  .sb-left {
+    width: 24%;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .sb-mid {
+    width: 52%;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-right {
+    width: 24%;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .icon-btn {
+    display: inline-block;
+    padding: 5px 10px;
+    margin-right: 4px;
+    background: #284037;
+    border: 1px solid #3c5d50;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    color: #e7f0ec;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .icon-btn:active {
+    background: #355448;
+  }
+  .checkout-txt {
+    color: #f5c368;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 16px;
+  }
+  /* Match finished banner */
+  .win-banner {
+    background: #1a2823;
+    border-bottom: 2px solid #e09f3e;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .win-title {
+    color: #f5c368;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .win-next {
+    background: #121c18;
+    border: 1px solid #2c4239;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    padding: 6px;
+    font-size: 13px;
+    color: #cbdcd4;
+    margin-bottom: 8px;
+  }
+  /* Action strip */
+  .action-tbl {
+    background: #111a16;
+    border-bottom: 1px solid #24362f;
+  }
+  .action-tbl td {
+    padding: 5px;
+  }
+  .act-side {
+    width: 24%;
+  }
+  .act-mid {
+    width: 52%;
+  }
+  .btn-blue {
+    width: 100%;
+    height: 46px;
+    border: 1px solid #3c5d50;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #243931;
+    background: -webkit-gradient(linear, left top, left bottom, from(#2f493f), to(#1c2e27));
+    color: #e7f0ec;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+  }
+  .btn-blue:active {
+    background: #355448;
+  }
+  .btn-green {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #52d1a0;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #229c6e;
+    background: -webkit-gradient(linear, left top, left bottom, from(#2ab882), to(#197d57));
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .btn-dark {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #5e3838;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #3d2424;
+    background: -webkit-gradient(linear, left top, left bottom, from(#4f2e2e), to(#2e1a1a));
+    color: #f8b4b4;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .input-box {
+    width: 100%;
+    height: 46px;
+    border: 2px solid #2f493f;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #0c1310;
+    padding: 0 10px;
+  }
+  .input-val {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 30px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 42px;
+  }
+  .input-empty {
+    color: #354d43;
+  }
+  .input-filled {
+    color: #f5c368;
+  }
+  /* Keypad */
+  .kp-tbl {
+    background: #0f1714;
+    padding: 3px;
+  }
+  .kp-tbl td {
+    padding: 3px;
+  }
+  .kp-num {
+    width: 33.33%;
+  }
+  .btn-num {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #3c544a;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #23332d;
+    background: -webkit-gradient(linear, left top, left bottom, from(#2c4038), to(#1b2924));
+    color: #f1f5f3;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-num:active {
+    background: #3a544a;
+    color: #fff6e5;
+  }
+  .btn-quick {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #23332d;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #141e1a;
+    color: #9bb3a8;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: "Courier New", Courier, monospace;
+    cursor: pointer;
+  }
+  .btn-quick:active {
+    color: #f5c368;
+    background: #1d2b25;
+  }
+  .shortcut-tbl {
+    background: #0f1714;
+    border-top: 1px solid #1d2b25;
+    padding: 2px 3px 4px 3px;
+  }
+  .shortcut-tbl td {
+    padding: 2px;
+    width: 12.5%;
+  }
+  .shortcut-toggle {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #2b4038;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    background: #141e1a;
+    color: #e09f3e;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+  .shortcut-toggle:active {
+    background: #1d2b25;
+  }
+  .btn-bust {
+    width: 100%;
+    height: 54px;
+    border: 1px solid #c94c4c;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    background: #8f2f2f;
+    background: -webkit-gradient(linear, left top, left bottom, from(#b03b3b), to(#6e2222));
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  /* Settings drawer */
+  .drawer {
+    background: #141e1a;
+    border-bottom: 2px solid #2b4038;
+    padding: 8px;
+    font-size: 13px;
+  }
+  .drawer input[type="text"],
+  .drawer select {
+    background: #0c1310;
+    color: #52d1a0;
+    border: 1px solid #334d43;
+    border-radius: 5px;
+    -webkit-border-radius: 5px;
+    padding: 5px 6px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .sm-btn {
+    padding: 6px 10px;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    border: 1px solid #e09f3e;
+    background: #c98727;
+    color: #101815;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .sm-btn-gray {
+    border: 1px solid #3c5d50;
+    background: #243931;
+    color: #e7f0ec;
+  }
+  .sm-btn-green {
+    border: 1px solid #52d1a0;
+    background: #229c6e;
+    color: #ffffff;
+  }
+  /* Modal overlay */
+  .modal-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(10, 16, 13, 0.94);
+    z-index: 100;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-box {
+    max-width: 520px;
+    margin: 24px auto;
+    background: #141e1a;
+    border: 2px solid #e09f3e;
+    border-radius: 12px;
+    -webkit-border-radius: 12px;
+    overflow: hidden;
+  }
+  .modal-hdr {
+    background: #e09f3e;
+    background: -webkit-gradient(linear, left top, left bottom, from(#eeb355), to(#c98727));
+    padding: 12px 14px;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #101815;
+  }
+  .modal-body {
+    padding: 14px;
+    text-align: center;
+  }
+  .player-card {
+    width: 100%;
+    padding: 16px 8px;
+    border: 2px solid #334d43;
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    background: #1a2823;
+    color: #f1f5f3;
+    cursor: pointer;
+    text-align: center;
+  }
+  .player-card-ready {
+    border-color: #52d1a0;
+    background: #153529;
+  }
+  .player-card-active {
+    border-color: #e09f3e;
+  }
+  .pc-lbl {
+    font-size: 11px;
+    font-weight: bold;
+    color: #e09f3e;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .pc-name {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 8px 0;
+    color: #f1f5f3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 7px 4px;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    background: #c98727;
+    color: #101815;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  .pc-btn-ready {
+    background: #229c6e;
+    color: #ffffff;
+  }
+  .list-item {
+    border: 1px solid #2b4038;
+    background: #1a2823;
+    border-radius: 6px;
+    -webkit-border-radius: 6px;
+    padding: 8px;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+  .notice-bar {
+    background: #6e2222;
+    border-bottom: 1px solid #c94c4c;
+    color: #ffe4e4;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+  }
+  /* Install App Banner */
+  .install-bar {
+    background: #1a2823;
+    border-bottom: 1px solid #e09f3e;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #f1f5f3;
+  }
+  .install-bar td {
+    vertical-align: middle;
+  }
+  .install-step {
+    background: #1a2823;
+    border: 1px solid #2b4038;
+    border-radius: 8px;
+    -webkit-border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #d6e4dd;
+  }
+  .install-step b {
+    color: #f5c368;
+  }
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+
+<script type="text/javascript">
+(function() {
+  /* =====================================================================
+     PURE ES5 DARTS SCOREKEEPER FOR iPAD 1 (iOS 5.1.1 / Safari 5.1)
+     Zero external dependencies, zero ES6 syntax, zero CSS Grid/Flexbox.
+     ===================================================================== */
+
+  var IMPOSSIBLE = {
+    163: 1, 166: 1, 169: 1, 172: 1, 173: 1, 175: 1, 176: 1, 178: 1, 179: 1
+  };
+  var BOGEY = {
+    159: 1, 162: 1, 163: 1, 165: 1, 166: 1, 168: 1, 169: 1
+  };
+  var CHECKOUTS = {
+    170: "T20 T20 BULL", 167: "T20 T19 BULL", 164: "T20 T18 BULL", 161: "T20 T17 BULL",
+    160: "T20 T20 D20", 158: "T20 T20 D19", 157: "T20 T19 D20", 156: "T20 T20 D18",
+    155: "T20 T19 D19", 154: "T20 T18 D20", 153: "T20 T19 D18", 152: "T20 T20 D16",
+    151: "T20 T17 D20", 150: "T20 T18 D18", 149: "T20 T19 D16", 148: "T20 T16 D20",
+    147: "T20 T17 D18", 146: "T20 T18 D16", 145: "T20 T15 D20", 144: "T20 T20 D12",
+    143: "T20 T17 D16", 142: "T20 T14 D20", 141: "T20 T19 D12", 140: "T20 T16 D16",
+    139: "T20 T13 D20", 138: "T20 T18 D12", 137: "T19 T16 D16", 136: "T20 T20 D8",
+    135: "T20 T17 D12", 134: "T20 T14 D16", 133: "T20 T19 D8", 132: "T20 T16 D12",
+    131: "T20 T13 D16", 130: "T20 T18 D8", 129: "T19 T16 D12", 128: "T18 T14 D16",
+    127: "T20 T17 D8", 126: "T19 T19 D16", 125: "BULL T17 D12", 124: "T20 T16 D8",
+    123: "T19 T16 D9", 122: "T18 T20 D4", 121: "T20 T15 D8", 120: "T20 20 D20",
+    119: "T19 T10 D16", 118: "T20 18 D20", 117: "T20 17 D20", 116: "T20 16 D20",
+    115: "T20 15 D20", 114: "T20 14 D20", 113: "T20 13 D20", 112: "T20 12 D20",
+    111: "T20 19 D16", 110: "T20 10 D20", 109: "T20 17 D16", 108: "T20 16 D16",
+    107: "T19 18 D16", 106: "T20 14 D16", 105: "T20 13 D16", 104: "T18 18 D16",
+    103: "T20 3 D20", 102: "T20 10 D16", 101: "T17 10 D20", 100: "T20 D20",
+    99: "T19 10 D16", 98: "T20 D19", 97: "T19 D20", 96: "T20 D18",
+    95: "T19 D19", 94: "T18 D20", 93: "T19 D18", 92: "T20 D16",
+    91: "T17 D20", 90: "T20 D15", 89: "T19 D16", 88: "T20 D14",
+    87: "T17 D18", 86: "T18 D16", 85: "T15 D20", 84: "T20 D12",
+    83: "T17 D16", 82: "T14 D20", 81: "T19 D12", 80: "T20 D10",
+    79: "T13 D20", 78: "T18 D12", 77: "T19 D10", 76: "T20 D8",
+    75: "T17 D12", 74: "T14 D16", 73: "T19 D8", 72: "T16 D12",
+    71: "T13 D16", 70: "T18 D8", 69: "T15 D12", 68: "T20 D4",
+    67: "T17 D8", 66: "T10 D18", 65: "T19 D4", 64: "T16 D8",
+    63: "T13 D12", 62: "T10 D16", 61: "T15 D8", 60: "20 D20",
+    59: "19 D20", 58: "18 D20", 57: "17 D20", 56: "16 D20",
+    55: "15 D20", 54: "14 D20", 53: "13 D20", 52: "12 D20",
+    51: "19 D16", 50: "BULL", 49: "17 D16", 48: "16 D16",
+    47: "15 D16", 46: "6 D20", 45: "13 D16", 44: "4 D20",
+    43: "3 D20", 42: "6 D18", 41: "9 D16", 40: "D20",
+    39: "7 D16", 38: "D19", 37: "5 D16", 36: "D18",
+    35: "3 D16", 34: "D17", 33: "1 D16", 32: "D16",
+    31: "15 D8", 30: "D15", 29: "13 D8", 28: "D14",
+    27: "11 D8", 26: "D13", 25: "9 D8", 24: "D12",
+    23: "7 D8", 22: "D11", 21: "5 D8", 20: "D10",
+    19: "3 D8", 18: "D9", 17: "1 D8", 16: "D8",
+    15: "7 D4", 14: "D7", 13: "5 D4", 12: "D6",
+    11: "3 D4", 10: "D5", 9: "1 D4", 8: "D4",
+    7: "3 D2", 6: "D3", 5: "1 D2", 4: "D2",
+    3: "1 D1", 2: "D1"
+  };
+
+  /* ---- Web App / PWA Install Support (iOS & Android) ---- */
+  var deferredInstallPrompt = null;
+  var installModalOpen = false;
+  var installBannerDismissed = false;
+  var uaStr = (navigator && navigator.userAgent) ? navigator.userAgent.toLowerCase() : "";
+  var isIosDevice = /iphone|ipad|ipod/.test(uaStr);
+  var isAndroidDevice = /android/.test(uaStr);
+
+  function isStandaloneApp() {
+    try {
+      if (window.navigator && window.navigator.standalone === true) return true;
+      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function injectWebAppManifest() {
+    try {
+      var iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%230f1714'/%3E%3Ccircle cx='96' cy='96' r='74' fill='%231a2823' stroke='%23e09f3e' stroke-width='6'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%2352d1a0' stroke-width='8'/%3E%3Ccircle cx='96' cy='96' r='30' fill='%23e09f3e'/%3E%3Ccircle cx='96' cy='96' r='12' fill='%238f2f2f'/%3E%3C/svg%3E";
+      var manifest = {
+        name: "Darts Scorekeeper",
+        short_name: "Darts Score",
+        start_url: window.location.href,
+        display: "standalone",
+        background_color: "#0f1714",
+        theme_color: "#0f1714",
+        icons: [
+          { src: iconSvg, sizes: "192x192", type: "image/svg+xml" },
+          { src: iconSvg, sizes: "512x512", type: "image/svg+xml" }
+        ]
+      };
+      var json = JSON.stringify(manifest);
+      var url = "";
+      if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL.createObjectURL) {
+        var blob = new Blob([json], { type: "application/manifest+json" });
+        url = URL.createObjectURL(blob);
+      } else {
+        url = "data:application/manifest+json," + encodeURIComponent(json);
+      }
+      var link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = url;
+      var head = document.getElementsByTagName("head")[0];
+      if (head) head.appendChild(link);
+    } catch (e) {}
+  }
+
+  try {
+    installBannerDismissed = (localStorage.getItem("darts_install_dismissed") === "1");
+  } catch (e) {}
+
+  injectWebAppManifest();
+
+  if (window.addEventListener) {
+    window.addEventListener("beforeinstallprompt", function(e) {
+      try {
+        if (e && e.preventDefault) e.preventDefault();
+        deferredInstallPrompt = e;
+        render();
+      } catch (err) {}
+    }, false);
+    window.addEventListener("appinstalled", function() {
+      deferredInstallPrompt = null;
+      installModalOpen = false;
+      showNotice("App installed on your device!");
+    }, false);
+  }
+
+  function triggerInstallApp() {
+    if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === "function") {
+      try {
+        deferredInstallPrompt.prompt();
+        if (deferredInstallPrompt.userChoice && deferredInstallPrompt.userChoice.then) {
+          deferredInstallPrompt.userChoice.then(function(choice) {
+            if (choice && choice.outcome === "accepted") {
+              deferredInstallPrompt = null;
+              installModalOpen = false;
+            }
+            render();
+          });
+        }
+      } catch (e) {
+        installModalOpen = true;
+        render();
+      }
+    } else {
+      installModalOpen = true;
+      render();
+    }
+  }
+
+  function getParam(name) {
+    var s = window.location.search;
+    if (!s || s.length < 2) return "";
+    var parts = s.substring(1).split("&");
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split("=");
+      if (decodeURIComponent(kv[0]) === name) {
+        return kv.length > 1 ? decodeURIComponent(kv[1].replace(/\+/g, " ")) : "";
+      }
+    }
+    return "";
+  }
+
+  function esc(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function normBoard(code) {
+    if (!code) return "";
+    return String(code).replace(/^\s+|\s+$/g, "").toUpperCase();
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  var roomCode = (getParam("room") || "DARTS-0000").toUpperCase();
+  var boardCode = normBoard(getParam("board"));
+  var myClientId = "ipad1_" + Math.floor(Math.random() * 1000000);
+  var isHttpsPage = (window.location && window.location.protocol === "https:");
+  var DEFAULT_MQTT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
+  var serverUrl = getParam("server") || "";
+  var serverMode = getParam("mode") || "auto";
+  var serverEnabled = !!serverUrl || serverMode === "mqtt";
+  var serverStatus = "offline";
+  var serverStatusText = "Offline (local only)";
+  var serverLastSync = "";
+  var serverNextMatch = null;
+  var tournamentSize = null;
+  var roundSettings = null;
+  var wsSocket = null;
+  var httpPollTimer = null;
+  var wsReconnectTimer = null;
+  var mqttPingTimer = null;
+  var mqttRxBuf = [];
+  var mqttActiveTopic = "";
+  var httpBusy = false;
+  var isApplyingRemote = false;
+  var lastSendTime = 0;
+
+  var config = {
+    startingScore: 501,
+    legsPerSet: 3,
+    setsToWin: 1,
+    showRemoteCheckouts: true,
+    groupStageEnabled: true,
+    boardPrefix: "B",
+    matchTitle: "Match"
+  };
+
+  var gameState = {
+    p1Name: "Player 1",
+    p2Name: "Player 2",
+    p1Score: 501,
+    p2Score: 501,
+    p1Legs: 0,
+    p2Legs: 0,
+    p1Sets: 0,
+    p2Sets: 0,
+    p1TotalScored: 0,
+    p1DartsThrown: 0,
+    p1MatchDartsThrown: 0,
+    p2TotalScored: 0,
+    p2DartsThrown: 0,
+    p2MatchDartsThrown: 0,
+    startingPlayer: 1,
+    currentPlayer: 1,
+    lastTurnScore: null,
+    matchWinner: null,
+    bust: false,
+    p1Turns: [],
+    p2Turns: []
+  };
+
+  var matchQueue = [];
+  var groups = [];
+  var tournament = [];
+  var activeBracketMatchId = null;
+  var activeGroupMatchRef = null;
+  var hasRemoteSchedule = false;
+  var showAllBoardsInModal = false;
+  var undoStack = [];
+  var inputBuffer = "";
+  var noticeMsg = "";
+  var noticeTimer = null;
+
+  var settingsOpen = false;
+  var loadModalOpen = false;
+  var checkInOpen = false;
+  var shortcutsOpen = false;
+  var p1Ready = false;
+  var p2Ready = false;
+  var bullOffOpen = false;
+  var autoNextTimer = null;
+  var autoNextSec = 0;
+  var wsConnected = false;
+
+  function showNotice(msg) {
+    noticeMsg = msg;
+    if (noticeTimer) clearTimeout(noticeTimer);
+    render();
+    noticeTimer = setTimeout(function() {
+      noticeMsg = "";
+      render();
+    }, 3000);
+  }
+
+  function matchesBoard(itemBoard, targetBoard) {
+    var target = normBoard(targetBoard);
+    if (!target) return true;
+    var item = normBoard(itemBoard);
+    if (!item) return false;
+    if (item === target) return true;
+    var prefix = normBoard(config.boardPrefix !== undefined ? config.boardPrefix : "B");
+    if (/^\d+$/.test(target) && prefix && item === prefix + target) return true;
+    if (prefix && target === prefix + item && /^\d+$/.test(item)) return true;
+    return false;
+  }
+
+  function isNoWinner(w) {
+    return w === null || w === undefined || w === "";
+  }
+
+  function findBracketMatchIndex(id) {
+    if (id === null || id === undefined) return -1;
+    if (tournament[id] && String(tournament[id].id) === String(id)) return id;
+    for (var i = 0; i < tournament.length; i++) {
+      if (tournament[i] && String(tournament[i].id) === String(id)) return i;
+    }
+    return tournament[id] ? id : -1;
+  }
+
+  function isGroupMatchReady(gIdx, mIdx, m) {
+    if (!m || config.groupStageEnabled === false) return false;
+    var p1 = (m.p1Name || "").replace(/^\s+|\s+$/g, "");
+    var p2 = (m.p2Name || "").replace(/^\s+|\s+$/g, "");
+    if (!p1 || !p2 || p1.toUpperCase() === "TBD" || p2.toUpperCase() === "TBD") return false;
+    var isLive = activeGroupMatchRef && activeGroupMatchRef.groupIndex === gIdx && activeGroupMatchRef.matchIndex === mIdx;
+    if (isLive) return gameState.matchWinner === null;
+    return isNoWinner(m.winner);
+  }
+
+  function isBracketMatchReady(m) {
+    if (!m) return false;
+    var p1 = (m.p1 || "").replace(/^\s+|\s+$/g, "").toUpperCase();
+    var p2 = (m.p2 || "").replace(/^\s+|\s+$/g, "").toUpperCase();
+    if (!p1 || !p2 || p1 === "TBD" || p2 === "TBD" || p1 === "BYE" || p2 === "BYE") return false;
+    var isLive = activeBracketMatchId !== null && String(activeBracketMatchId) === String(m.id);
+    if (isLive) return gameState.matchWinner === null;
+    return isNoWinner(m.winner);
+  }
+
+  function findNextMatch() {
+    var i, gIdx, mIdx, m, g, mBoard;
+    for (i = 0; i < matchQueue.length; i++) {
+      m = matchQueue[i];
+      if (m && m.p1 && m.p2 && matchesBoard(m.board, boardCode)) {
+        return { type: "queue", idx: i, label: "Queue #" + (i + 1), p1: m.p1, p2: m.p2, board: m.board || "" };
+      }
+    }
+    for (gIdx = 0; gIdx < groups.length; gIdx++) {
+      g = groups[gIdx];
+      if (!g || !g.matches) continue;
+      for (mIdx = 0; mIdx < g.matches.length; mIdx++) {
+        m = g.matches[mIdx];
+        mBoard = (m && m.board) ? m.board : (g.defaultBoard || "");
+        if (isGroupMatchReady(gIdx, mIdx, m) && matchesBoard(mBoard, boardCode)) {
+          return { type: "group", groupIndex: gIdx, matchIndex: mIdx, label: g.name, p1: m.p1Name, p2: m.p2Name, board: mBoard };
+        }
+      }
+    }
+    for (i = 0; i < tournament.length; i++) {
+      m = tournament[i];
+      if (isBracketMatchReady(m) && matchesBoard(m.board, boardCode)) {
+        return { type: "bracket", matchId: m.id, label: m.round, p1: m.p1, p2: m.p2, board: m.board || "" };
+      }
+    }
+    if (serverNextMatch && serverNextMatch.p1 && serverNextMatch.p2 && matchesBoard(serverNextMatch.board, boardCode)) {
+      return {
+        type: "server",
+        label: serverNextMatch.label || serverNextMatch.title || "Server Next",
+        p1: serverNextMatch.p1,
+        p2: serverNextMatch.p2,
+        board: serverNextMatch.board || ""
+      };
+    }
+    return null;
+  }
+
+  function loadServerNextMatch() {
+    if (!serverNextMatch || !serverNextMatch.p1 || !serverNextMatch.p2) {
+      showNotice("No server next match available.");
+      return;
+    }
+    var m = serverNextMatch;
+    gameState.p1Name = m.p1;
+    gameState.p2Name = m.p2;
+    config.matchTitle = m.title || m.label || (m.p1 + " vs " + m.p2);
+    activeBracketMatchId = null;
+    activeGroupMatchRef = null;
+    serverNextMatch = null;
+    loadModalOpen = false;
+    resetMatchState();
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function trimStr(s) {
+    if (s === null || s === undefined) return "";
+    return String(s).replace(/^\s+|\s+$/g, "");
+  }
+
+  function timeNowStr() {
+    var d = new Date();
+    var hh = d.getHours();
+    var mm = d.getMinutes();
+    var ss = d.getSeconds();
+    return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+
+  function isGitHubPagesUrl(rawUrl) {
+    var u = trimStr(rawUrl).toLowerCase();
+    return u.indexOf(".github.io") !== -1 || u.indexOf("github.io") !== -1;
+  }
+
+  function isLocalAddress(rawUrl) {
+    var u = trimStr(rawUrl).toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0].split(":")[0];
+    if (!u) return false;
+    if (u === "localhost" || u === "127.0.0.1" || u.indexOf(".local") !== -1) return true;
+    if (/^192\.168\.\d+\.\d+$/.test(u)) return true;
+    if (/^10\.\d+\.\d+\.\d+$/.test(u)) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(u)) return true;
+    return false;
+  }
+
+  function extractParamsFromUrl(rawUrl) {
+    var u = trimStr(rawUrl);
+    var qIdx = u.indexOf("?");
+    if (qIdx === -1) return;
+    var qs = u.substring(qIdx + 1).split("#")[0];
+    var parts = qs.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split("=");
+      var k = decodeURIComponent(kv[0] || "");
+      var v = kv.length > 1 ? decodeURIComponent(kv[1].replace(/\+/g, " ")) : "";
+      if (k === "room" && v) roomCode = trimStr(v).toUpperCase();
+      if (k === "board" && v) boardCode = normBoard(v);
+    }
+  }
+
+  function resolveServerMode(rawUrl) {
+    var u = trimStr(rawUrl).toLowerCase();
+    if (serverMode === "mqtt") return "mqtt";
+    if (serverMode === "ws") return "ws";
+    if (serverMode === "http") return "http";
+    if (u.indexOf("mqtt://") === 0 || u.indexOf("mqtts://") === 0 || isGitHubPagesUrl(u) || u.indexOf("/mqtt") !== -1) return "mqtt";
+    if (u.indexOf("ws://") === 0 || u.indexOf("wss://") === 0) return "ws";
+    if (!u && isHttpsPage) return "mqtt";
+    return "http";
+  }
+
+  function normalizeServerUrl(rawUrl, mode) {
+    var u = trimStr(rawUrl);
+    if (mode === "mqtt") {
+      if (!u || isGitHubPagesUrl(u)) return DEFAULT_MQTT_BROKER;
+      var lm = u.toLowerCase();
+      if (lm.indexOf("mqtt://") === 0) return "ws://" + u.substring(7);
+      if (lm.indexOf("mqtts://") === 0) return "wss://" + u.substring(8);
+      if (lm.indexOf("http://") === 0) return "ws://" + u.substring(7);
+      if (lm.indexOf("https://") === 0) return "wss://" + u.substring(8);
+      if (lm.indexOf("ws://") !== 0 && lm.indexOf("wss://") !== 0) {
+        return (isHttpsPage ? "wss://" : "ws://") + u;
+      }
+      return u;
+    }
+    if (!u) return "";
+    var lower = u.toLowerCase();
+    var secureDefault = isHttpsPage && !isLocalAddress(u);
+    if (mode === "ws") {
+      if (lower.indexOf("http://") === 0) u = "ws://" + u.substring(7);
+      else if (lower.indexOf("https://") === 0) u = "wss://" + u.substring(8);
+      else if (lower.indexOf("ws://") !== 0 && lower.indexOf("wss://") !== 0) {
+        u = (secureDefault ? "wss://" : "ws://") + u;
+      }
+    } else {
+      if (lower.indexOf("ws://") === 0) u = "http://" + u.substring(5);
+      else if (lower.indexOf("wss://") === 0) u = "https://" + u.substring(6);
+      else if (lower.indexOf("http://") !== 0 && lower.indexOf("https://") !== 0) {
+        u = (secureDefault ? "https://" : "http://") + u;
+      }
+    }
+    return u.replace(/\/+$/, "");
+  }
+
+  function appendQuery(url, params) {
+    var sep = url.indexOf("?") === -1 ? "?" : "&";
+    return url + sep + params;
+  }
+
+  function buildQueryParams() {
+    return "room=" + encodeURIComponent(roomCode) +
+      "&board=" + encodeURIComponent(boardCode) +
+      "&client=" + encodeURIComponent(myClientId);
+  }
+
+  function buildSyncPayload(requestLoadNext) {
+    var next = findNextMatch();
+    var p = {
+      sender: myClientId,
+      roomCode: roomCode,
+      boardCode: boardCode,
+      gameState: gameState,
+      config: config,
+      inputBuffer: inputBuffer,
+      tournament: tournament,
+      groups: groups,
+      matchQueue: matchQueue,
+      activeBracketMatchId: activeBracketMatchId,
+      activeGroupMatchRef: activeGroupMatchRef,
+      currentMatch: {
+        title: config.matchTitle || "Match",
+        p1: gameState.p1Name,
+        p2: gameState.p2Name,
+        p1Score: gameState.p1Score,
+        p2Score: gameState.p2Score,
+        p1Legs: gameState.p1Legs,
+        p2Legs: gameState.p2Legs,
+        p1Sets: gameState.p1Sets,
+        p2Sets: gameState.p2Sets,
+        currentPlayer: gameState.currentPlayer,
+        winner: gameState.matchWinner
+      },
+      nextMatch: next ? {
+        type: next.type,
+        label: next.label,
+        p1: next.p1,
+        p2: next.p2,
+        board: next.board || boardCode || ""
+      } : null,
+      loadNext: !!requestLoadNext,
+      lastUpdated: (new Date()).getTime()
+    };
+    if (tournamentSize !== null) p.tournamentSize = tournamentSize;
+    if (roundSettings !== null) p.roundSettings = roundSettings;
+    return p;
+  }
+
+  function setServerStatus(status, text) {
+    serverStatus = status;
+    serverStatusText = text;
+    wsConnected = (status === "connected");
+    if (status === "connected") {
+      serverLastSync = timeNowStr();
+    }
+  }
+
+  function applyRemoteData(data) {
+    if (!data || typeof data !== "object") return;
+    if (data.sender && data.sender === myClientId) return;
+
+    isApplyingRemote = true;
+    try {
+      if (data.gameState && typeof data.gameState === "object") {
+        gameState = data.gameState;
+      }
+      if (data.config && typeof data.config === "object") {
+        config = data.config;
+      }
+      if (data.inputBuffer !== undefined && data.inputBuffer !== null) {
+        inputBuffer = String(data.inputBuffer);
+      }
+      if (data.tournament && data.tournament.length !== undefined) {
+        tournament = data.tournament;
+        hasRemoteSchedule = true;
+      }
+      if (data.groups && data.groups.length !== undefined) {
+        groups = data.groups;
+        hasRemoteSchedule = true;
+      }
+      if (data.matchQueue && data.matchQueue.length !== undefined) {
+        matchQueue = data.matchQueue;
+        hasRemoteSchedule = true;
+      }
+      if (data.activeBracketMatchId !== undefined) {
+        activeBracketMatchId = data.activeBracketMatchId;
+      }
+      if (data.activeGroupMatchRef !== undefined) {
+        activeGroupMatchRef = data.activeGroupMatchRef;
+      }
+      if (data.tournamentSize !== undefined) {
+        tournamentSize = data.tournamentSize;
+      }
+      if (data.roundSettings !== undefined) {
+        roundSettings = data.roundSettings;
+      }
+      if (data.nextMatch && data.nextMatch.p1 && data.nextMatch.p2) {
+        serverNextMatch = data.nextMatch;
+      } else if (data.nextMatch === null) {
+        serverNextMatch = null;
+      }
+
+      if (data.loadMatch && typeof data.loadMatch === "object") {
+        var lm = data.loadMatch;
+        var qIdx = lm.idx !== undefined ? lm.idx : lm.index;
+        var gIdx = lm.groupIndex !== undefined ? lm.groupIndex : lm.gIdx;
+        var mIdx = lm.matchIndex !== undefined ? lm.matchIndex : lm.mIdx;
+        var bId = lm.matchId !== undefined ? lm.matchId : lm.id;
+        if (lm.type === "queue" && qIdx !== undefined && matchQueue[qIdx]) {
+          loadQueueMatch(qIdx);
+        } else if (lm.type === "group" && gIdx !== undefined && mIdx !== undefined) {
+          loadGroupMatch(gIdx, mIdx);
+        } else if (lm.type === "bracket" && bId !== undefined && findBracketMatchIndex(bId) !== -1) {
+          loadBracketMatch(bId);
+        } else if (lm.p1 && lm.p2) {
+          serverNextMatch = lm;
+          loadServerNextMatch();
+        }
+      } else if (data.loadNext === true) {
+        loadNextMatch();
+      }
+    } finally {
+      isApplyingRemote = false;
+    }
+
+    var mLabel = resolveServerMode(serverUrl).toUpperCase();
+    setServerStatus("connected", "Connected (" + mLabel + ")");
+    saveLocal();
+    render();
+  }
+
+  /* ---- Minimal pure-ES5 MQTT 3.1.1 over WebSocket ---- */
+  function strToUtf8Bytes(str) {
+    var bin = unescape(encodeURIComponent(String(str)));
+    var out = [];
+    for (var i = 0; i < bin.length; i++) {
+      out.push(bin.charCodeAt(i) & 0xFF);
+    }
+    return out;
+  }
+
+  function utf8BytesToStr(bytes, start, end) {
+    var bin = "";
+    for (var i = start; i < end; i++) {
+      bin += String.fromCharCode(bytes[i] & 0xFF);
+    }
+    try {
+      return decodeURIComponent(escape(bin));
+    } catch (e) {
+      return bin;
+    }
+  }
+
+  function encodeMqttStr(str) {
+    var b = strToUtf8Bytes(str);
+    return [(b.length >> 8) & 0xFF, b.length & 0xFF].concat(b);
+  }
+
+  function encodeRemainingLength(len) {
+    var out = [];
+    do {
+      var digit = len % 128;
+      len = Math.floor(len / 128);
+      if (len > 0) digit = digit | 0x80;
+      out.push(digit);
+    } while (len > 0);
+    return out;
+  }
+
+  function sendMqttBytes(arr) {
+    if (!wsSocket || wsSocket.readyState !== 1) return;
+    var u8 = new Uint8Array(arr.length);
+    for (var i = 0; i < arr.length; i++) {
+      u8[i] = arr[i] & 0xFF;
+    }
+    wsSocket.send(u8.buffer);
+  }
+
+  function mqttSendConnect(clientId) {
+    var vh = [0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x3C];
+    var pl = encodeMqttStr(clientId);
+    var rem = vh.length + pl.length;
+    sendMqttBytes([0x10].concat(encodeRemainingLength(rem), vh, pl));
+  }
+
+  function mqttSendSubscribe(topic) {
+    var vh = [0x00, 0x01];
+    var pl = encodeMqttStr(topic).concat([0x00]);
+    var rem = vh.length + pl.length;
+    sendMqttBytes([0x82].concat(encodeRemainingLength(rem), vh, pl));
+  }
+
+  function mqttSendPublish(topic, text, retain) {
+    var tBytes = encodeMqttStr(topic);
+    var pBytes = strToUtf8Bytes(text);
+    var rem = tBytes.length + pBytes.length;
+    var hdr = retain ? 0x31 : 0x30;
+    sendMqttBytes([hdr].concat(encodeRemainingLength(rem), tBytes, pBytes));
+  }
+
+  function mqttSendPing() {
+    sendMqttBytes([0xC0, 0x00]);
+  }
+
+  function mqttHandleBuffer() {
+    while (mqttRxBuf.length >= 2) {
+      var header = mqttRxBuf[0];
+      var pos = 1;
+      var mult = 1;
+      var remLen = 0;
+      var b;
+      var complete = false;
+      while (pos < mqttRxBuf.length) {
+        b = mqttRxBuf[pos++];
+        remLen += (b & 0x7F) * mult;
+        if ((b & 0x80) === 0) {
+          complete = true;
+          break;
+        }
+        mult *= 128;
+        if (mult > 2097152) {
+          mqttRxBuf = [];
+          return;
+        }
+      }
+      if (!complete || mqttRxBuf.length < pos + remLen) return;
+
+      var pktType = header & 0xF0;
+      var pktEnd = pos + remLen;
+
+      if (pktType === 0x20 && remLen >= 2) {
+        var rc = mqttRxBuf[pos + 1];
+        if (rc === 0) {
+          mqttSendSubscribe(mqttActiveTopic);
+          setServerStatus("connected", "Connected (MQTT)");
+          render();
+          if (mqttPingTimer) clearInterval(mqttPingTimer);
+          mqttPingTimer = setInterval(function() {
+            if (wsSocket && wsSocket.readyState === 1) {
+              try { mqttSendPing(); } catch (e) {}
+            }
+          }, 25000);
+        } else {
+          setServerStatus("error", "MQTT rejected (" + rc + ")");
+          render();
+        }
+      } else if (pktType === 0x30 && remLen >= 2) {
+        var tLen = (mqttRxBuf[pos] << 8) | mqttRxBuf[pos + 1];
+        var tStart = pos + 2;
+        var tEnd = tStart + tLen;
+        var topic = utf8BytesToStr(mqttRxBuf, tStart, tEnd);
+        var qos = (header & 0x06) >> 1;
+        var pStart = tEnd + (qos > 0 ? 2 : 0);
+        if (topic === mqttActiveTopic && pStart <= pktEnd) {
+          var msgStr = utf8BytesToStr(mqttRxBuf, pStart, pktEnd);
+          try {
+            var parsed = JSON.parse(msgStr);
+            applyRemoteData(parsed);
+          } catch (e) {}
+        }
+      }
+
+      mqttRxBuf = mqttRxBuf.slice(pktEnd);
+    }
+  }
+
+  function connectMqtt(brokerUrl) {
+    if (typeof WebSocket === "undefined" || typeof Uint8Array === "undefined") {
+      setServerStatus("error", "MQTT WSS not supported on this browser");
+      render();
+      return;
+    }
+    mqttActiveTopic = "neon-darts-sync/room/" + roomCode;
+    mqttRxBuf = [];
+    setServerStatus("connecting", "Connecting MQTT...");
+    render();
+
+    try {
+      wsSocket = new WebSocket(brokerUrl, ["mqtt"]);
+      wsSocket.binaryType = "arraybuffer";
+    } catch (e) {
+      setServerStatus("error", "MQTT error: invalid broker");
+      render();
+      return;
+    }
+
+    wsSocket.onopen = function() {
+      try {
+        mqttSendConnect(myClientId);
+      } catch (e) {
+        setServerStatus("error", "MQTT handshake failed");
+        render();
+      }
+    };
+
+    wsSocket.onmessage = function(ev) {
+      if (!ev || !ev.data) return;
+      if (ev.data instanceof ArrayBuffer) {
+        var u8 = new Uint8Array(ev.data);
+        for (var i = 0; i < u8.length; i++) {
+          mqttRxBuf.push(u8[i]);
+        }
+        mqttHandleBuffer();
+      }
+    };
+
+    wsSocket.onerror = function() {
+      setServerStatus("error", "MQTT connection failed");
+      render();
+    };
+
+    wsSocket.onclose = function() {
+      wsSocket = null;
+      if (mqttPingTimer) {
+        clearInterval(mqttPingTimer);
+        mqttPingTimer = null;
+      }
+      if (serverEnabled && resolveServerMode(serverUrl) === "mqtt") {
+        setServerStatus("connecting", "Reconnecting MQTT...");
+        render();
+        wsReconnectTimer = setTimeout(function() {
+          if (serverEnabled && resolveServerMode(serverUrl) === "mqtt") {
+            connectMqtt(normalizeServerUrl(serverUrl, "mqtt"));
+          }
+        }, 4000);
+      } else {
+        setServerStatus("offline", "Disconnected");
+        render();
+      }
+    };
+  }
+
+  function disconnectServer(silent) {
+    if (httpPollTimer) {
+      clearInterval(httpPollTimer);
+      httpPollTimer = null;
+    }
+    if (wsReconnectTimer) {
+      clearTimeout(wsReconnectTimer);
+      wsReconnectTimer = null;
+    }
+    if (mqttPingTimer) {
+      clearInterval(mqttPingTimer);
+      mqttPingTimer = null;
+    }
+    mqttRxBuf = [];
+    if (wsSocket) {
+      try {
+        wsSocket.onclose = null;
+        wsSocket.onerror = null;
+        wsSocket.onmessage = null;
+        wsSocket.onopen = null;
+        wsSocket.close();
+      } catch (e) {}
+      wsSocket = null;
+    }
+    httpBusy = false;
+    if (!silent) {
+      setServerStatus("offline", "Disconnected");
+      render();
+    }
+  }
+
+  function connectWebSocket(fullUrl) {
+    if (typeof WebSocket === "undefined") {
+      setServerStatus("error", "WebSocket not supported; use HTTP mode");
+      render();
+      return;
+    }
+    setServerStatus("connecting", "Connecting WS...");
+    render();
+
+    var wsUrl = appendQuery(fullUrl, buildQueryParams());
+    try {
+      wsSocket = new WebSocket(wsUrl);
+    } catch (e) {
+      setServerStatus("error", "WS error: invalid address");
+      render();
+      return;
+    }
+
+    wsSocket.onopen = function() {
+      setServerStatus("connected", "Connected (WS)");
+      render();
+      syncToServer(false);
+    };
+
+    wsSocket.onmessage = function(ev) {
+      if (!ev || !ev.data) return;
+      try {
+        var parsed = JSON.parse(ev.data);
+        applyRemoteData(parsed);
+      } catch (e) {}
+    };
+
+    wsSocket.onerror = function() {
+      setServerStatus("error", "WS connection failed");
+      render();
+    };
+
+    wsSocket.onclose = function() {
+      wsSocket = null;
+      if (serverEnabled && serverUrl && resolveServerMode(serverUrl) === "ws") {
+        setServerStatus("connecting", "Reconnecting WS...");
+        render();
+        wsReconnectTimer = setTimeout(function() {
+          if (serverEnabled && serverUrl) {
+            connectWebSocket(normalizeServerUrl(serverUrl, "ws"));
+          }
+        }, 4000);
+      } else {
+        setServerStatus("offline", "Disconnected");
+        render();
+      }
+    };
+  }
+
+  function pullFromHttp(isManual) {
+    if (!serverEnabled || !serverUrl) return;
+    if (httpBusy && !isManual) return;
+    var baseUrl = normalizeServerUrl(serverUrl, "http");
+    if (!baseUrl) return;
+    var url = appendQuery(baseUrl, buildQueryParams() + "&_t=" + (new Date()).getTime());
+
+    httpBusy = true;
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      httpBusy = false;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        setServerStatus("connected", "Connected (HTTP)");
+        if (xhr.responseText) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            applyRemoteData(data);
+            return;
+          } catch (e) {}
+        }
+        render();
+      } else {
+        setServerStatus("error", isHttpsPage && url.indexOf("http://") === 0 ? "Blocked: use HTTPS or MQTT on GitHub Pages" : "HTTP error " + (xhr.status || "offline"));
+        render();
+      }
+    };
+    try {
+      xhr.send(null);
+    } catch (e) {
+      httpBusy = false;
+      setServerStatus("error", "HTTP send failed");
+      render();
+    }
+  }
+
+  function postToHttp(payload) {
+    var baseUrl = normalizeServerUrl(serverUrl, "http");
+    if (!baseUrl) return;
+    var url = appendQuery(baseUrl, buildQueryParams());
+
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    try {
+      xhr.setRequestHeader("Content-Type", "application/json");
+    } catch (e) {}
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        setServerStatus("connected", "Connected (HTTP)");
+        if (xhr.responseText) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            if (data && typeof data === "object" && data.sender !== myClientId) {
+              applyRemoteData(data);
+              return;
+            }
+          } catch (e) {}
+        }
+        render();
+      } else {
+        setServerStatus("error", isHttpsPage && url.indexOf("http://") === 0 ? "Blocked: use HTTPS or MQTT on GitHub Pages" : "HTTP POST " + (xhr.status || "offline"));
+        render();
+      }
+    };
+    try {
+      xhr.send(JSON.stringify(payload));
+    } catch (e) {
+      setServerStatus("error", "HTTP POST failed");
+      render();
+    }
+  }
+
+  function connectServer() {
+    disconnectServer(true);
+    serverUrl = trimStr(serverUrl);
+    if (serverUrl) {
+      extractParamsFromUrl(serverUrl);
+    }
+    var mode = resolveServerMode(serverUrl);
+    if (mode !== "mqtt" && !serverUrl) {
+      serverEnabled = false;
+      setServerStatus("offline", "Offline (no server)");
+      saveLocal();
+      render();
+      return;
+    }
+    serverEnabled = true;
+    var fullUrl = normalizeServerUrl(serverUrl, mode);
+    saveLocal();
+
+    if (mode === "mqtt") {
+      connectMqtt(fullUrl);
+    } else if (mode === "ws") {
+      connectWebSocket(fullUrl);
+    } else {
+      setServerStatus("connecting", "Connecting HTTP...");
+      render();
+      pullFromHttp(true);
+      syncToServer(false);
+      httpPollTimer = setInterval(function() {
+        pullFromHttp(false);
+      }, 3000);
+    }
+  }
+
+  function syncToServer(requestLoadNext) {
+    if (isApplyingRemote || !serverEnabled) return;
+    var mode = resolveServerMode(serverUrl);
+    if (mode !== "mqtt" && !serverUrl) return;
+    var payload = buildSyncPayload(requestLoadNext);
+    if (!hasRemoteSchedule && tournament.length === 0 && groups.length === 0 && matchQueue.length === 0) {
+      delete payload.tournament;
+      delete payload.groups;
+      delete payload.matchQueue;
+    }
+    lastSendTime = payload.lastUpdated;
+
+    if (mode === "mqtt") {
+      if (wsSocket && wsSocket.readyState === 1 && mqttActiveTopic) {
+        try {
+          var retainMsg = !requestLoadNext && (hasRemoteSchedule || tournament.length > 0 || groups.length > 0 || matchQueue.length > 0);
+          mqttSendPublish(mqttActiveTopic, JSON.stringify(payload), retainMsg);
+          serverLastSync = timeNowStr();
+        } catch (e) {
+          setServerStatus("error", "MQTT send failed");
+        }
+      }
+    } else if (mode === "ws") {
+      if (wsSocket && wsSocket.readyState === 1) {
+        try {
+          wsSocket.send(JSON.stringify(payload));
+          serverLastSync = timeNowStr();
+        } catch (e) {
+          setServerStatus("error", "WS send failed");
+        }
+      }
+    } else {
+      postToHttp(payload);
+    }
+  }
+
+  function clearAutoNext(doRender) {
+    if (autoNextTimer) {
+      clearInterval(autoNextTimer);
+      autoNextTimer = null;
+    }
+    autoNextSec = 0;
+    if (doRender) render();
+  }
+
+  function startAutoNext() {
+    clearAutoNext(false);
+    if (!findNextMatch()) return;
+    autoNextSec = 120;
+    autoNextTimer = setInterval(function() {
+      if (!gameState.matchWinner) {
+        clearAutoNext(false);
+        return;
+      }
+      autoNextSec--;
+      if (autoNextSec <= 0) {
+        clearAutoNext(false);
+        loadNextMatch();
+        return;
+      }
+      var el = document.getElementById("ipad-countdown");
+      if (el) {
+        el.innerHTML = formatTime(autoNextSec);
+      }
+    }, 1000);
+  }
+
+  function formatTime(sec) {
+    if (sec < 0) sec = 0;
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function syncActiveMatch() {
+    var s1 = config.setsToWin > 1 ? gameState.p1Sets : gameState.p1Legs;
+    var s2 = config.setsToWin > 1 ? gameState.p2Sets : gameState.p2Legs;
+    var bIdx = activeBracketMatchId !== null ? findBracketMatchIndex(activeBracketMatchId) : -1;
+    if (bIdx !== -1 && tournament[bIdx]) {
+      var bm = tournament[bIdx];
+      bm.p1 = gameState.p1Name;
+      bm.p2 = gameState.p2Name;
+      bm.p1Score = s1;
+      bm.p2Score = s2;
+      bm.winner = gameState.matchWinner ? gameState.matchWinner : (s1 > s2 ? 1 : (s2 > s1 ? 2 : null));
+      if (gameState.matchWinner && bm.nextMatch !== null && bm.nextMatch !== undefined) {
+        var nbIdx = findBracketMatchIndex(bm.nextMatch);
+        if (nbIdx !== -1 && tournament[nbIdx]) {
+          tournament[nbIdx][bm.nextSlot] = gameState.matchWinner === 1 ? bm.p1 : bm.p2;
+        }
+      }
+    } else if (activeGroupMatchRef !== null && groups[activeGroupMatchRef.groupIndex]) {
+      var grp = groups[activeGroupMatchRef.groupIndex];
+      var gm = grp.matches[activeGroupMatchRef.matchIndex];
+      if (gm) {
+        gm.p1Name = gameState.p1Name;
+        gm.p2Name = gameState.p2Name;
+        gm.p1Score = String(s1);
+        gm.p2Score = String(s2);
+        gm.winner = gameState.matchWinner ? gameState.matchWinner : (s1 > s2 ? 1 : (s2 > s1 ? 2 : null));
+      }
+    }
+  }
+
+  function resetMatchState() {
+    gameState.p1Score = config.startingScore;
+    gameState.p2Score = config.startingScore;
+    gameState.p1Legs = 0;
+    gameState.p2Legs = 0;
+    gameState.p1Sets = 0;
+    gameState.p2Sets = 0;
+    gameState.p1TotalScored = 0;
+    gameState.p1DartsThrown = 0;
+    gameState.p1MatchDartsThrown = 0;
+    gameState.p2TotalScored = 0;
+    gameState.p2DartsThrown = 0;
+    gameState.p2MatchDartsThrown = 0;
+    gameState.currentPlayer = gameState.startingPlayer;
+    gameState.lastTurnScore = null;
+    gameState.matchWinner = null;
+    gameState.bust = false;
+    gameState.p1Turns = [];
+    gameState.p2Turns = [];
+    undoStack = [];
+    inputBuffer = "";
+    clearAutoNext(false);
+    checkInOpen = true;
+    p1Ready = false;
+    p2Ready = false;
+    bullOffOpen = false;
+  }
+
+  function loadQueueMatch(idx) {
+    var m = matchQueue[idx];
+    if (!m) return;
+    gameState.p1Name = m.p1;
+    gameState.p2Name = m.p2;
+    config.matchTitle = m.p1 + " vs " + m.p2;
+    matchQueue.splice(idx, 1);
+    activeBracketMatchId = null;
+    activeGroupMatchRef = null;
+    loadModalOpen = false;
+    resetMatchState();
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function loadGroupMatch(gIdx, mIdx) {
+    var g = groups[gIdx];
+    if (!g || !g.matches[mIdx]) return;
+    var m = g.matches[mIdx];
+    activeGroupMatchRef = { groupIndex: gIdx, matchIndex: mIdx };
+    activeBracketMatchId = null;
+    gameState.p1Name = m.p1Name;
+    gameState.p2Name = m.p2Name;
+    config.matchTitle = g.name + ": " + m.p1Name + " vs " + m.p2Name;
+    m.p1Score = "0";
+    m.p2Score = "0";
+    m.winner = null;
+    loadModalOpen = false;
+    resetMatchState();
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function loadBracketMatch(id) {
+    var idx = findBracketMatchIndex(id);
+    if (idx === -1 || !tournament[idx]) {
+      showNotice("Bracket match not found.");
+      return;
+    }
+    var m = tournament[idx];
+    activeBracketMatchId = m.id !== undefined ? m.id : idx;
+    activeGroupMatchRef = null;
+    gameState.p1Name = m.p1 || "Player 1";
+    gameState.p2Name = m.p2 || "Player 2";
+    config.matchTitle = m.round || (gameState.p1Name + " vs " + gameState.p2Name);
+    m.p1Score = "0";
+    m.p2Score = "0";
+    m.winner = null;
+    loadModalOpen = false;
+    resetMatchState();
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function loadNextMatch() {
+    clearAutoNext(false);
+    var next = findNextMatch();
+    if (!next) {
+      if (serverEnabled && (serverUrl || resolveServerMode(serverUrl) === "mqtt")) {
+        syncToServer(true);
+        showNotice("Asked server for next match...");
+      } else {
+        showNotice("No next match available.");
+      }
+      return;
+    }
+    if (next.type === "queue") loadQueueMatch(next.idx);
+    else if (next.type === "group") loadGroupMatch(next.groupIndex, next.matchIndex);
+    else if (next.type === "bracket") loadBracketMatch(next.matchId);
+    else if (next.type === "server") loadServerNextMatch();
+  }
+
+  function handleNum(d) {
+    if (gameState.matchWinner) return;
+    if (inputBuffer === "0") {
+      inputBuffer = d;
+    } else {
+      if (inputBuffer.length >= 3) return;
+      if (parseInt(inputBuffer + d, 10) > 180) return;
+      inputBuffer = inputBuffer + d;
+    }
+    render();
+  }
+
+  function handleBack() {
+    inputBuffer = inputBuffer.slice(0, inputBuffer.length - 1);
+    render();
+  }
+
+  function handleClear() {
+    inputBuffer = "";
+    render();
+  }
+
+  function handleEnter(forcedVal) {
+    if (gameState.matchWinner) return;
+    var raw = (forcedVal !== undefined) ? String(forcedVal) : inputBuffer;
+    if (raw === "") return;
+    var score = parseInt(raw, 10);
+    if (isNaN(score) || score < 0) return;
+    if (score > 180) {
+      inputBuffer = "";
+      showNotice("Score cannot exceed 180.");
+      return;
+    }
+    if (IMPOSSIBLE[score]) {
+      inputBuffer = "";
+      showNotice(score + " is impossible with 3 darts.");
+      return;
+    }
+    var isP1 = gameState.currentPlayer === 1;
+    var cur = isP1 ? gameState.p1Score : gameState.p2Score;
+    if (score === cur && BOGEY[cur]) {
+      inputBuffer = "";
+      showNotice(cur + " cannot be checked out.");
+      return;
+    }
+
+    undoStack.push(clone(gameState));
+    if (!gameState.p1Turns) gameState.p1Turns = [];
+    if (!gameState.p2Turns) gameState.p2Turns = [];
+
+    var nextScore = cur - score;
+    gameState.bust = false;
+    gameState.lastTurnScore = score;
+
+    if (isP1) {
+      gameState.p1DartsThrown += 3;
+      gameState.p1MatchDartsThrown += 3;
+    } else {
+      gameState.p2DartsThrown += 3;
+      gameState.p2MatchDartsThrown += 3;
+    }
+
+    if (nextScore < 0 || nextScore === 1) {
+      gameState.bust = true;
+      if (isP1) gameState.p1Turns.push({ label: "BUST", bust: true });
+      else gameState.p2Turns.push({ label: "BUST", bust: true });
+      gameState.currentPlayer = isP1 ? 2 : 1;
+    } else if (nextScore === 0) {
+      if (isP1) {
+        gameState.p1TotalScored += cur;
+        gameState.p1Legs++;
+      } else {
+        gameState.p2TotalScored += cur;
+        gameState.p2Legs++;
+      }
+      gameState.p1Score = config.startingScore;
+      gameState.p2Score = config.startingScore;
+      gameState.p1DartsThrown = 0;
+      gameState.p2DartsThrown = 0;
+      gameState.p1Turns = [];
+      gameState.p2Turns = [];
+
+      var setWon = isP1 ? (gameState.p1Legs >= config.legsPerSet) : (gameState.p2Legs >= config.legsPerSet);
+      if (setWon) {
+        if (isP1) gameState.p1Sets++;
+        else gameState.p2Sets++;
+      }
+      if (gameState.p1Sets >= config.setsToWin) gameState.matchWinner = 1;
+      else if (gameState.p2Sets >= config.setsToWin) gameState.matchWinner = 2;
+
+      if (!gameState.matchWinner && setWon) {
+        gameState.p1Legs = 0;
+        gameState.p2Legs = 0;
+      }
+      if (!gameState.matchWinner) {
+        gameState.startingPlayer = gameState.startingPlayer === 1 ? 2 : 1;
+        gameState.currentPlayer = gameState.startingPlayer;
+      }
+    } else {
+      if (isP1) {
+        gameState.p1TotalScored += score;
+        gameState.p1Score = nextScore;
+        gameState.p1Turns.push({ label: String(score) });
+      } else {
+        gameState.p2TotalScored += score;
+        gameState.p2Score = nextScore;
+        gameState.p2Turns.push({ label: String(score) });
+      }
+      gameState.currentPlayer = isP1 ? 2 : 1;
+    }
+
+    inputBuffer = "";
+    syncActiveMatch();
+    if (gameState.matchWinner) {
+      startAutoNext();
+    }
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function handleBust() {
+    if (gameState.matchWinner) return;
+    undoStack.push(clone(gameState));
+    if (!gameState.p1Turns) gameState.p1Turns = [];
+    if (!gameState.p2Turns) gameState.p2Turns = [];
+    var isP1 = gameState.currentPlayer === 1;
+    if (isP1) {
+      gameState.p1DartsThrown += 3;
+      gameState.p1MatchDartsThrown += 3;
+      gameState.p1Turns.push({ label: "BUST", bust: true });
+    } else {
+      gameState.p2DartsThrown += 3;
+      gameState.p2MatchDartsThrown += 3;
+      gameState.p2Turns.push({ label: "BUST", bust: true });
+    }
+    gameState.bust = true;
+    gameState.lastTurnScore = 0;
+    gameState.currentPlayer = isP1 ? 2 : 1;
+    inputBuffer = "";
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function handleUndo() {
+    if (undoStack.length === 0) return;
+    gameState = undoStack.pop();
+    if (!gameState.matchWinner) clearAutoNext(false);
+    syncActiveMatch();
+    render();
+    saveLocal();
+    syncToServer(false);
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem("darts_ipad1_state", JSON.stringify({
+        gameState: gameState,
+        config: config,
+        roomCode: roomCode,
+        boardCode: boardCode,
+        serverUrl: serverUrl,
+        serverMode: serverMode,
+        serverEnabled: serverEnabled,
+        serverNextMatch: serverNextMatch,
+        matchQueue: matchQueue,
+        groups: groups,
+        tournament: tournament,
+        activeBracketMatchId: activeBracketMatchId,
+        activeGroupMatchRef: activeGroupMatchRef
+      }));
+    } catch (e) {}
+  }
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem("darts_ipad1_state");
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data.gameState) gameState = data.gameState;
+      if (data.config) {
+        if (data.config.startingScore) config.startingScore = data.config.startingScore;
+        if (data.config.legsPerSet) config.legsPerSet = data.config.legsPerSet;
+        if (data.config.setsToWin) config.setsToWin = data.config.setsToWin;
+        if (data.config.showRemoteCheckouts !== undefined) config.showRemoteCheckouts = data.config.showRemoteCheckouts;
+        if (data.config.groupStageEnabled !== undefined) config.groupStageEnabled = data.config.groupStageEnabled;
+        if (data.config.boardPrefix !== undefined) config.boardPrefix = data.config.boardPrefix;
+        if (data.config.matchTitle) config.matchTitle = data.config.matchTitle;
+      }
+      if (data.matchQueue && data.matchQueue.length !== undefined) matchQueue = data.matchQueue;
+      if (data.groups && data.groups.length !== undefined) groups = data.groups;
+      if (data.tournament && data.tournament.length !== undefined) tournament = data.tournament;
+      if (data.activeBracketMatchId !== undefined) activeBracketMatchId = data.activeBracketMatchId;
+      if (data.activeGroupMatchRef !== undefined) activeGroupMatchRef = data.activeGroupMatchRef;
+      if (matchQueue.length > 0 || groups.length > 0 || tournament.length > 0) hasRemoteSchedule = true;
+      if (!getParam("room") && data.roomCode) roomCode = data.roomCode;
+      if (!getParam("board") && data.boardCode) boardCode = data.boardCode;
+      if (!getParam("server") && data.serverUrl) serverUrl = data.serverUrl;
+      if (!getParam("mode") && data.serverMode) serverMode = data.serverMode;
+      if (getParam("server")) serverEnabled = true;
+      else if (data.serverEnabled !== undefined) serverEnabled = !!data.serverEnabled;
+      if (data.serverNextMatch) serverNextMatch = data.serverNextMatch;
+    } catch (e) {}
+  }
+
+  window._d = {
+    num: handleNum,
+    back: handleBack,
+    clr: handleClear,
+    ent: function() { handleEnter(); },
+    quick: function(v) { handleEnter(v); },
+    miss: function() { handleEnter(0); },
+    bust: handleBust,
+    undo: handleUndo,
+    setP: function(n) {
+      gameState.startingPlayer = n;
+      gameState.currentPlayer = n;
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    toggleSettings: function() {
+      settingsOpen = !settingsOpen;
+      render();
+    },
+    toggleLoad: function(open) {
+      loadModalOpen = !!open;
+      render();
+    },
+    toggleShortcuts: function() {
+      shortcutsOpen = !shortcutsOpen;
+      render();
+    },
+    openInstall: function() {
+      triggerInstallApp();
+    },
+    closeInstall: function() {
+      installModalOpen = false;
+      render();
+    },
+    dismissInstallBar: function() {
+      installBannerDismissed = true;
+      try { localStorage.setItem("darts_install_dismissed", "1"); } catch (e) {}
+      render();
+    },
+    toggleCheckouts: function(el) {
+      config.showRemoteCheckouts = !!el.checked;
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    setStartScore: function(val) {
+      config.startingScore = parseInt(val, 10) || 501;
+      resetMatchState();
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    setServerMode: function(val) {
+      serverMode = val || "auto";
+      saveLocal();
+      if (serverEnabled && (serverUrl || serverMode === "mqtt")) connectServer();
+      else render();
+    },
+    connectServer: function() {
+      var sEl = document.getElementById("set-server");
+      var mEl = document.getElementById("set-mode");
+      var rEl = document.getElementById("set-room");
+      var bEl = document.getElementById("set-board");
+      if (sEl) serverUrl = trimStr(sEl.value);
+      if (mEl) serverMode = mEl.value || "auto";
+      if (rEl && trimStr(rEl.value)) roomCode = trimStr(rEl.value).toUpperCase();
+      if (bEl) boardCode = normBoard(bEl.value);
+      if (serverUrl) extractParamsFromUrl(serverUrl);
+      var mode = resolveServerMode(serverUrl);
+      if (mode !== "mqtt" && !serverUrl) {
+        showNotice("Enter a server URL / IP, or choose MQTT.");
+        return;
+      }
+      connectServer();
+    },
+    disconnectServer: function() {
+      serverEnabled = false;
+      disconnectServer(false);
+      saveLocal();
+    },
+    syncNow: function() {
+      var sEl = document.getElementById("set-server");
+      var mEl = document.getElementById("set-mode");
+      if (sEl) serverUrl = trimStr(sEl.value);
+      if (mEl) serverMode = mEl.value || "auto";
+      if (serverUrl) extractParamsFromUrl(serverUrl);
+      var mode = resolveServerMode(serverUrl);
+      if (mode !== "mqtt" && !serverUrl) {
+        showNotice("Enter a server URL / IP, or choose MQTT.");
+        return;
+      }
+      if (!serverEnabled) {
+        connectServer();
+        return;
+      }
+      if (mode === "http") {
+        pullFromHttp(true);
+      } else if (mode === "mqtt" && wsSocket && wsSocket.readyState === 1 && mqttActiveTopic) {
+        mqttSendSubscribe(mqttActiveTopic);
+        showNotice("Requested latest matches from MQTT...");
+        return;
+      }
+      syncToServer(false);
+      showNotice("Synced with server.");
+    },
+    toggleShowAllBoards: function() {
+      showAllBoardsInModal = !showAllBoardsInModal;
+      render();
+    },
+    applySettings: function() {
+      var rEl = document.getElementById("set-room");
+      var bEl = document.getElementById("set-board");
+      var p1El = document.getElementById("set-p1");
+      var p2El = document.getElementById("set-p2");
+      var sEl = document.getElementById("set-server");
+      var mEl = document.getElementById("set-mode");
+      var prevUrl = serverUrl;
+      var prevMode = serverMode;
+      var prevRoom = roomCode;
+      if (rEl && rEl.value) roomCode = trimStr(rEl.value).toUpperCase();
+      if (bEl) boardCode = normBoard(bEl.value);
+      if (p1El && p1El.value) gameState.p1Name = p1El.value;
+      if (p2El && p2El.value) gameState.p2Name = p2El.value;
+      if (sEl) serverUrl = trimStr(sEl.value);
+      if (mEl) serverMode = mEl.value || "auto";
+      if (serverUrl) extractParamsFromUrl(serverUrl);
+      settingsOpen = false;
+      saveLocal();
+      var mode = resolveServerMode(serverUrl);
+      if ((mode === "mqtt" || serverUrl) && (serverUrl !== prevUrl || serverMode !== prevMode || roomCode !== prevRoom || !serverEnabled)) {
+        connectServer();
+      } else if (mode !== "mqtt" && !serverUrl && serverEnabled) {
+        serverEnabled = false;
+        disconnectServer(false);
+      } else {
+        render();
+        syncToServer(false);
+      }
+    },
+    newMatch: function() {
+      resetMatchState();
+      settingsOpen = false;
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    ready: function(p) {
+      if (p === 1) p1Ready = !p1Ready;
+      if (p === 2) p2Ready = !p2Ready;
+      if (p1Ready && p2Ready) {
+        checkInOpen = false;
+        bullOffOpen = true;
+      }
+      render();
+    },
+    skipCheckIn: function() {
+      checkInOpen = false;
+      bullOffOpen = true;
+      render();
+    },
+    bullWinner: function(p) {
+      gameState.startingPlayer = p;
+      gameState.currentPlayer = p;
+      bullOffOpen = false;
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    bullRandom: function() {
+      var w = Math.random() < 0.5 ? 1 : 2;
+      gameState.startingPlayer = w;
+      gameState.currentPlayer = w;
+      bullOffOpen = false;
+      render();
+      saveLocal();
+      syncToServer(false);
+    },
+    skipBull: function() {
+      bullOffOpen = false;
+      render();
+    },
+    nextMatch: loadNextMatch,
+    cancelTimer: function() { clearAutoNext(true); },
+    restartTimer: function() { startAutoNext(); render(); },
+    loadQ: loadQueueMatch,
+    loadG: loadGroupMatch,
+    loadB: loadBracketMatch,
+    loadSrv: loadServerNextMatch
+  };
+
+  function render() {
+    var root = document.getElementById("root");
+    if (!root) return;
+
+    var p1Turns = gameState.p1Turns || [];
+    var p2Turns = gameState.p2Turns || [];
+    var maxDone = p1Turns.length > p2Turns.length ? p1Turns.length : p2Turns.length;
+    var activeDone = gameState.currentPlayer === 1 ? p1Turns.length : p2Turns.length;
+    var curTurn = activeDone + 1;
+    if (maxDone > curTurn) curTurn = maxDone;
+    if (curTurn < 1) curTurn = 1;
+
+    var totalRows = 5;
+    var endTurn = curTurn > totalRows ? curTurn : totalRows;
+    var startTurn = endTurn - totalRows + 1;
+
+    var isP1 = gameState.currentPlayer === 1 && !gameState.matchWinner;
+    var isP2 = gameState.currentPlayer === 2 && !gameState.matchWinner;
+    var activeScore = gameState.currentPlayer === 1 ? gameState.p1Score : gameState.p2Score;
+    var outHint = (config.showRemoteCheckouts && !gameState.matchWinner && CHECKOUTS[activeScore]) ? CHECKOUTS[activeScore] : "";
+    var showSets = config.setsToWin > 1;
+    var statusTxt = outHint
+      ? '<span class="checkout-txt">OUT: ' + esc(outHint) + '</span>'
+      : (showSets
+          ? 'Set ' + (gameState.p1Sets + gameState.p2Sets + 1) + ' &nbsp; ' + gameState.p1Sets + ' - ' + gameState.p2Sets + ' (L ' + gameState.p1Legs + '-' + gameState.p2Legs + ')'
+          : 'Leg ' + (gameState.p1Legs + gameState.p2Legs + 1) + ' &nbsp; ' + gameState.p1Legs + ' - ' + gameState.p2Legs);
+
+    var h = "";
+
+    if (noticeMsg) {
+      h += '<div class="notice-bar">' + esc(noticeMsg) + '</div>';
+    }
+
+    if (!isStandaloneApp() && !installBannerDismissed && !settingsOpen) {
+      h += '<table class="install-bar"><tr>';
+      h += '<td style="text-align:left;"><b>Install as App</b> for fullscreen scoring</td>';
+      h += '<td style="width:82px;text-align:right;padding-right:4px;"><button class="sm-btn" onclick="window._d.openInstall()">Install</button></td>';
+      h += '<td style="width:30px;text-align:right;"><button class="sm-btn sm-btn-gray" style="padding:6px 8px;" onclick="window._d.dismissInstallBar()">&times;</button></td>';
+      h += '</tr></table>';
+    }
+
+    if (settingsOpen) {
+      var stCls = serverStatus === "connected" ? "sync-ok" : (serverStatus === "error" ? "sync-err" : (serverStatus === "connecting" ? "sync-wait" : ""));
+      h += '<div class="drawer">';
+      h += '<table><tr>';
+      h += '<td style="width:50%;padding-right:4px;">Room:<br><input type="text" id="set-room" value="' + esc(roomCode) + '" style="width:100%;"></td>';
+      h += '<td style="width:50%;padding-left:4px;">Board:<br><input type="text" id="set-board" value="' + esc(boardCode) + '" placeholder="ALL" style="width:100%;"></td>';
+      h += '</tr><tr>';
+      h += '<td style="padding-top:6px;padding-right:4px;">Player 1:<br><input type="text" id="set-p1" value="' + esc(gameState.p1Name) + '" style="width:100%;"></td>';
+      h += '<td style="padding-top:6px;padding-left:4px;">Player 2:<br><input type="text" id="set-p2" value="' + esc(gameState.p2Name) + '" style="width:100%;"></td>';
+      h += '</tr><tr>';
+      h += '<td style="width:64%;padding-top:8px;padding-right:4px;">Server / GitHub URL / IP:<br><input type="text" id="set-server" value="' + esc(serverUrl) + '" placeholder="user.github.io/... or IP" style="width:100%;"></td>';
+      h += '<td style="width:36%;padding-top:8px;padding-left:4px;">Mode:<br><select id="set-mode" onchange="window._d.setServerMode(this.value)" style="width:100%;">';
+      h += '<option value="auto"' + (serverMode === "auto" ? ' selected' : '') + '>Auto</option>';
+      h += '<option value="mqtt"' + (serverMode === "mqtt" ? ' selected' : '') + '>MQTT (GH)</option>';
+      h += '<option value="http"' + (serverMode === "http" ? ' selected' : '') + '>HTTP</option>';
+      h += '<option value="ws"' + (serverMode === "ws" ? ' selected' : '') + '>WS</option>';
+      h += '</select></td>';
+      h += '</tr></table>';
+      if (isHttpsPage && serverUrl && (serverUrl.toLowerCase().indexOf("http://") === 0 || serverUrl.toLowerCase().indexOf("ws://") === 0)) {
+        h += '<div style="margin-top:4px;font-size:11px;color:#f5c368;text-align:center;">GitHub Pages (HTTPS) blocks http:// and ws://. Use https://, wss://, or MQTT (GH).</div>';
+      }
+      h += '<div style="margin-top:6px;text-align:center;">';
+      h += '<span class="' + stCls + '" style="font-size:12px;font-weight:bold;">' + esc(serverStatusText) + (serverLastSync ? ' (' + esc(serverLastSync) + ')' : '') + '</span>';
+      h += '</div>';
+      h += '<div style="margin-top:6px;text-align:center;">';
+      if (serverEnabled && (serverStatus === "connected" || serverStatus === "connecting")) {
+        h += '<button class="sm-btn sm-btn-gray" onclick="window._d.disconnectServer()" style="margin-right:6px;">Disconnect</button>';
+      } else {
+        h += '<button class="sm-btn sm-btn-green" onclick="window._d.connectServer()" style="margin-right:6px;">Connect</button>';
+      }
+      h += '<button class="sm-btn" onclick="window._d.syncNow()" style="margin-right:6px;">Sync Now</button>';
+      h += '</div>';
+      h += '<div style="margin-top:8px;border-top:1px solid #2b4038;padding-top:8px;text-align:center;">';
+      h += '<label style="margin-right:10px;font-weight:bold;"><input type="checkbox" onclick="window._d.toggleCheckouts(this)"' + (config.showRemoteCheckouts ? ' checked' : '') + '> Checkouts</label>';
+      h += '<select onchange="window._d.setStartScore(this.value)" style="margin-right:10px;">';
+      h += '<option value="301"' + (config.startingScore === 301 ? ' selected' : '') + '>301</option>';
+      h += '<option value="501"' + (config.startingScore === 501 ? ' selected' : '') + '>501</option>';
+      h += '<option value="701"' + (config.startingScore === 701 ? ' selected' : '') + '>701</option>';
+      h += '</select>';
+      h += '<button class="sm-btn" onclick="window._d.applySettings()" style="margin-right:6px;">Save</button>';
+      h += '<button class="sm-btn sm-btn-gray" onclick="window._d.newMatch()">New Leg</button>';
+      h += '</div>';
+      if (!isStandaloneApp()) {
+        h += '<div style="margin-top:8px;border-top:1px solid #2b4038;padding-top:8px;text-align:center;">';
+        h += '<button class="sm-btn sm-btn-green" style="width:100%;padding:8px;" onclick="window._d.openInstall()">Install as Web App (iOS / Android)</button>';
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+
+    /* Top Scoreboard (Turn/Round moved to outer sides) */
+    var tagCls = serverStatus === "connected" ? " sync-ok" : (serverStatus === "error" ? " sync-err" : (serverStatus === "connecting" ? " sync-wait" : ""));
+    var tagTxt = boardCode ? esc(boardCode) : (serverStatus === "connected" ? "SYNC" : (serverStatus === "error" ? "ERR" : "LOCAL"));
+    h += '<table class="hdr-table"><tr>';
+    h += '<td class="hdr-side">';
+    h += '<div class="turn-lbl">Rnd</div>';
+    h += '<div class="turn-badge">' + curTurn + '</div>';
+    h += '</td>';
+    h += '<td class="hdr-pcell" onclick="window._d.setP(1)">';
+    h += '<div class="hdr-card ' + (isP1 ? 'hdr-card-active' : 'hdr-card-idle') + '">';
+    h += '<div class="pname ' + (isP1 ? 'pname-active' : 'pname-idle') + '">' + esc(gameState.p1Name) + '</div>';
+    h += '<div class="pscore ' + (isP1 ? 'pscore-active' : 'pscore-idle') + '">' + gameState.p1Score + '</div>';
+    h += '</div></td>';
+    h += '<td class="hdr-pcell" onclick="window._d.setP(2)">';
+    h += '<div class="hdr-card ' + (isP2 ? 'hdr-card-active' : 'hdr-card-idle') + '">';
+    h += '<div class="pname ' + (isP2 ? 'pname-active' : 'pname-idle') + '">' + esc(gameState.p2Name) + '</div>';
+    h += '<div class="pscore ' + (isP2 ? 'pscore-active' : 'pscore-idle') + '">' + gameState.p2Score + '</div>';
+    h += '</div></td>';
+    h += '<td class="hdr-side">';
+    h += '<div class="turn-lbl">Stat</div>';
+    h += '<div class="sync-tag' + tagCls + '" style="margin-top:6px;">' + tagTxt + '</div>';
+    h += '</td>';
+    h += '</tr></table>';
+
+    /* Last 5 Turns History (Turn numbers on outer sides) */
+    h += '<div class="hist-wrap"><table>';
+    for (var i = 0; i < totalRows; i++) {
+      var tn = startTurn + i;
+      var idx = tn - 1;
+      var e1 = p1Turns[idx];
+      var e2 = p2Turns[idx];
+      var p1Act = !gameState.matchWinner && gameState.currentPlayer === 1 && tn === (p1Turns.length + 1);
+      var p2Act = !gameState.matchWinner && gameState.currentPlayer === 2 && tn === (p2Turns.length + 1);
+
+      var t1 = e1
+        ? '<span class="' + (e1.bust ? 'hist-bust' : '') + '">' + esc(e1.label) + '</span>' + ((e1.bust || parseInt(e1.label, 10) >= 100) ? ' <span class="hist-dot"></span>' : '')
+        : (p1Act ? '<span class="hist-arrow">&#9664;</span>' : (tn <= maxDone ? '<span style="color:#354d43;">&ndash;</span>' : ''));
+      var t2 = e2
+        ? ((e2.bust || parseInt(e2.label, 10) >= 100) ? '<span class="hist-dot"></span> ' : '') + '<span class="' + (e2.bust ? 'hist-bust' : '') + '">' + esc(e2.label) + '</span>'
+        : (p2Act ? '<span class="hist-arrow">&#9654;</span>' : (tn <= maxDone ? '<span style="color:#354d43;">&ndash;</span>' : ''));
+
+      h += '<tr class="hist-row">';
+      h += '<td class="hist-num">' + tn + '</td>';
+      h += '<td class="hist-p1">' + t1 + '</td>';
+      h += '<td class="hist-p2">' + t2 + '</td>';
+      h += '<td class="hist-num">' + tn + '</td>';
+      h += '</tr>';
+    }
+    h += '</table></div>';
+
+    /* Status Bar */
+    h += '<table class="status-bar"><tr>';
+    h += '<td class="sb-left">';
+    h += '<span class="icon-btn" onclick="window._d.toggleLoad(true)">&#9776;</span>';
+    h += '<span class="icon-btn" onclick="window._d.toggleSettings()">&#9881;</span>';
+    h += '</td>';
+    h += '<td class="sb-mid">' + statusTxt + '</td>';
+    h += '<td class="sb-right">';
+    h += '<a class="icon-btn" href="index.html?room=' + encodeURIComponent(roomCode) + '">PC</a>';
+    h += '</td>';
+    h += '</tr></table>';
+
+    /* Match Finished Banner */
+    if (gameState.matchWinner) {
+      var winner = gameState.matchWinner === 1 ? gameState.p1Name : gameState.p2Name;
+      var nxt = findNextMatch();
+      h += '<div class="win-banner">';
+      h += '<div class="win-title">' + esc(winner) + ' Wins!</div>';
+      if (nxt) {
+        h += '<div class="win-next">Next: ' + esc(nxt.label) + ' &mdash; <b>' + esc(nxt.p1) + ' vs ' + esc(nxt.p2) + '</b></div>';
+        h += '<button class="sm-btn" onclick="window._d.nextMatch()" style="padding:10px 18px;font-size:15px;margin-right:8px;">NEXT MATCH' + (autoNextTimer ? ' (<span id="ipad-countdown">' + formatTime(autoNextSec) + '</span>)' : '') + '</button>';
+        h += autoNextTimer
+          ? '<button class="sm-btn sm-btn-gray" onclick="window._d.cancelTimer()" style="padding:10px 12px;">Cancel</button>'
+          : '<button class="sm-btn sm-btn-gray" onclick="window._d.restartTimer()" style="padding:10px 12px;">2:00 Timer</button>';
+      } else {
+        h += '<button class="sm-btn" onclick="window._d.newMatch()" style="padding:10px 18px;font-size:15px;">Start New Match</button>';
+      }
+      h += '</div>';
+    }
+
+    /* Action Bar */
+    var hasBuf = inputBuffer.length > 0;
+    h += '<table class="action-tbl"><tr>';
+    h += '<td class="act-side"><button class="btn-blue" onclick="window._d.undo()">UNDO</button></td>';
+    h += '<td class="act-mid"><div class="input-box" onclick="window._d.back()"><div class="input-val ' + (hasBuf ? 'input-filled' : 'input-empty') + '">' + (hasBuf ? esc(inputBuffer) : '0') + '</div></div></td>';
+    h += '<td class="act-side"><button class="btn-blue" onclick="window._d.miss()">MISS</button></td>';
+    h += '</tr></table>';
+
+    /* Compact Keypad */
+    h += '<table class="kp-tbl">';
+    h += '<tr>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'1\')">1</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'2\')">2</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'3\')">3</button></td>';
+    h += '</tr><tr>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'4\')">4</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'5\')">5</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'6\')">6</button></td>';
+    h += '</tr><tr>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'7\')">7</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'8\')">8</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'9\')">9</button></td>';
+    h += '</tr><tr>';
+    h += '<td class="kp-num"><button class="btn-dark" onclick="window._d.clr()">&times;</button></td>';
+    h += '<td class="kp-num"><button class="btn-num" onclick="window._d.num(\'0\')">0</button></td>';
+    h += '<td class="kp-num">' + (hasBuf
+      ? '<button class="btn-green" onclick="window._d.ent()">ENT</button>'
+      : '<button class="btn-bust" onclick="window._d.bust()">BUST</button>') + '</td>';
+    h += '</tr></table>';
+    /* Quick Score Shortcuts Toggle + Bar */
+    h += '<div style="background:#0f1714;padding:3px 5px 0 5px;">';
+    h += '<button class="shortcut-toggle" onclick="window._d.toggleShortcuts()">' + (shortcutsOpen ? '&#9650; Shortcuts verbergen' : '&#9660; Shortcuts') + '</button>';
+    h += '</div>';
+    if (shortcutsOpen) {
+      h += '<table class="shortcut-tbl"><tr>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(26)">26</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(29)">29</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(41)">41</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(45)">45</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(57)">57</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(60)">60</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(95)">95</button></td>';
+      h += '<td><button class="btn-quick" onclick="window._d.quick(100)">100</button></td>';
+      h += '</tr></table>';
+    }
+
+    /* Player Check-In Modal */
+    if (checkInOpen) {
+      h += '<div class="modal-bg"><div class="modal-box">';
+      h += '<div class="modal-hdr">Player Check-In (' + ((p1Ready ? 1 : 0) + (p2Ready ? 1 : 0)) + '/2)</div>';
+      h += '<div class="modal-body">';
+      h += '<p style="font-size:15px;font-weight:bold;margin:0 0 12px 0;">Both players tap your name to start Bull-Off</p>';
+      h += '<table><tr>';
+      h += '<td style="width:50%;padding-right:6px;"><div class="player-card' + (p1Ready ? ' player-card-ready' : '') + '" onclick="window._d.ready(1)">';
+      h += '<div class="pc-lbl">Player 1</div>';
+      h += '<div class="pc-name">' + esc(gameState.p1Name) + '</div>';
+      h += '<div class="pc-btn' + (p1Ready ? ' pc-btn-ready' : '') + '">' + (p1Ready ? '&#10003; Ready' : 'Tap Name') + '</div>';
+      h += '</div></td>';
+      h += '<td style="width:50%;padding-left:6px;"><div class="player-card' + (p2Ready ? ' player-card-ready' : '') + '" onclick="window._d.ready(2)">';
+      h += '<div class="pc-lbl">Player 2</div>';
+      h += '<div class="pc-name">' + esc(gameState.p2Name) + '</div>';
+      h += '<div class="pc-btn' + (p2Ready ? ' pc-btn-ready' : '') + '">' + (p2Ready ? '&#10003; Ready' : 'Tap Name') + '</div>';
+      h += '</div></td>';
+      h += '</tr></table>';
+      h += '<div style="margin-top:12px;"><button class="sm-btn sm-btn-gray" style="width:100%;padding:10px;" onclick="window._d.skipCheckIn()">Skip to Bull-Off</button></div>';
+      h += '</div></div></div>';
+    }
+
+    /* Bull-Off Modal */
+    if (bullOffOpen) {
+      h += '<div class="modal-bg"><div class="modal-box">';
+      h += '<div class="modal-hdr">Bull-Off</div>';
+      h += '<div class="modal-body">';
+      h += '<p style="font-size:15px;font-weight:bold;margin:0 0 12px 0;">Who threw closest to the bull?</p>';
+      h += '<table><tr>';
+      h += '<td style="width:50%;padding-right:6px;"><div class="player-card' + (gameState.startingPlayer === 1 ? ' player-card-active' : '') + '" onclick="window._d.bullWinner(1)">';
+      h += '<div class="pc-lbl">Player 1</div>';
+      h += '<div class="pc-name">' + esc(gameState.p1Name) + '</div>';
+      h += '<div class="pc-btn">Won Bull</div>';
+      h += '</div></td>';
+      h += '<td style="width:50%;padding-left:6px;"><div class="player-card' + (gameState.startingPlayer === 2 ? ' player-card-active' : '') + '" onclick="window._d.bullWinner(2)">';
+      h += '<div class="pc-lbl">Player 2</div>';
+      h += '<div class="pc-name">' + esc(gameState.p2Name) + '</div>';
+      h += '<div class="pc-btn">Won Bull</div>';
+      h += '</div></td>';
+      h += '</tr></table>';
+      h += '<table style="margin-top:12px;"><tr>';
+      h += '<td style="width:50%;padding-right:4px;"><button class="sm-btn sm-btn-gray" style="width:100%;padding:10px;" onclick="window._d.bullRandom()">Random Pick</button></td>';
+      h += '<td style="width:50%;padding-left:4px;"><button class="sm-btn sm-btn-gray" style="width:100%;padding:10px;" onclick="window._d.skipBull()">Skip</button></td>';
+      h += '</tr></table>';
+      h += '</div></div></div>';
+    }
+
+    /* Install as Web App Modal (iOS & Android) */
+    if (installModalOpen) {
+      h += '<div class="modal-bg"><div class="modal-box">';
+      h += '<div class="modal-hdr">Install as Web App</div>';
+      h += '<div class="modal-body">';
+      h += '<p style="font-size:13px;color:#b7cbc2;margin:0 0 10px 0;">Add Darts Scorekeeper to your home screen for fullscreen, app-like use.</p>';
+      if (isIosDevice || !isAndroidDevice) {
+        h += '<div class="install-step"><b>iPhone / iPad (Safari)</b><br>';
+        h += '1. Tap the <b>Share</b> button (square with arrow pointing up).<br>';
+        h += '2. Scroll down and tap <b>Add to Home Screen</b>.<br>';
+        h += '3. Tap <b>Add</b> in the top right corner.</div>';
+      }
+      if (isAndroidDevice || !isIosDevice) {
+        h += '<div class="install-step"><b>Android (Chrome / Edge)</b><br>';
+        h += '1. Tap the <b>Menu</b> button (three dots &#8942;) in the browser.<br>';
+        h += '2. Tap <b>Install app</b> or <b>Add to Home screen</b>.<br>';
+        h += '3. Confirm by tapping <b>Install</b> or <b>Add</b>.</div>';
+      }
+      h += '<div style="margin-top:10px;"><button class="sm-btn sm-btn-gray" style="width:100%;padding:10px;" onclick="window._d.closeInstall()">Close</button></div>';
+      h += '</div></div></div>';
+    }
+
+    /* Load Match Modal */
+    if (loadModalOpen) {
+      h += '<div class="modal-bg"><div class="modal-box">';
+      h += '<div class="modal-hdr">Load Match</div>';
+      h += '<div class="modal-body">';
+      var filterBoard = showAllBoardsInModal ? "" : boardCode;
+      if (boardCode) {
+        h += '<div style="margin-bottom:8px;text-align:center;">';
+        h += '<span style="font-size:12px;color:#9bb3a8;margin-right:8px;">Filter: <b>' + (showAllBoardsInModal ? 'All boards' : esc(boardCode)) + '</b></span>';
+        h += '<button class="sm-btn sm-btn-gray" onclick="window._d.toggleShowAllBoards()">' + (showAllBoardsInModal ? 'Only ' + esc(boardCode) : 'Show All') + '</button>';
+        h += '</div>';
+      }
+      var found = 0;
+      var totalReady = 0;
+      var i2, g2, m2, b2;
+      for (i2 = 0; i2 < matchQueue.length; i2++) {
+        m2 = matchQueue[i2];
+        if (m2 && m2.p1 && m2.p2) {
+          totalReady++;
+          if (matchesBoard(m2.board, filterBoard)) {
+            found++;
+            h += '<div class="list-item"><table><tr><td><b>' + esc(m2.p1) + ' vs ' + esc(m2.p2) + '</b><br><span style="font-size:11px;color:#52d1a0;">Queue #' + (i2 + 1) + (m2.board ? ' &bull; ' + esc(m2.board) : '') + '</span></td><td style="width:76px;text-align:right;"><button class="sm-btn sm-btn-green" onclick="window._d.loadQ(' + i2 + ')">Load</button></td></tr></table></div>';
+          }
+        }
+      }
+      for (var gi = 0; gi < groups.length; gi++) {
+        g2 = groups[gi];
+        if (!g2 || !g2.matches) continue;
+        for (var mi = 0; mi < g2.matches.length; mi++) {
+          m2 = g2.matches[mi];
+          b2 = (m2 && m2.board) ? m2.board : (g2.defaultBoard || "");
+          if (isGroupMatchReady(gi, mi, m2)) {
+            totalReady++;
+            if (matchesBoard(b2, filterBoard)) {
+              found++;
+              h += '<div class="list-item"><table><tr><td><b>' + esc(m2.p1Name) + ' vs ' + esc(m2.p2Name) + '</b><br><span style="font-size:11px;color:#52d1a0;">' + esc(g2.name) + (b2 ? ' &bull; ' + esc(b2) : '') + '</span></td><td style="width:76px;text-align:right;"><button class="sm-btn sm-btn-green" onclick="window._d.loadG(' + gi + ',' + mi + ')">Load</button></td></tr></table></div>';
+            }
+          }
+        }
+      }
+      for (i2 = 0; i2 < tournament.length; i2++) {
+        m2 = tournament[i2];
+        if (isBracketMatchReady(m2)) {
+          totalReady++;
+          if (matchesBoard(m2.board, filterBoard)) {
+            found++;
+            var loadId = m2.id !== undefined ? m2.id : i2;
+            h += '<div class="list-item"><table><tr><td><b>' + esc(m2.p1) + ' vs ' + esc(m2.p2) + '</b><br><span style="font-size:11px;color:#f5c368;">' + esc(m2.round) + (m2.board ? ' &bull; ' + esc(m2.board) : '') + '</span></td><td style="width:76px;text-align:right;"><button class="sm-btn sm-btn-green" onclick="window._d.loadB(' + loadId + ')">Load</button></td></tr></table></div>';
+          }
+        }
+      }
+      if (serverNextMatch && serverNextMatch.p1 && serverNextMatch.p2) {
+        totalReady++;
+        if (matchesBoard(serverNextMatch.board, filterBoard)) {
+          found++;
+          h += '<div class="list-item"><table><tr><td><b>' + esc(serverNextMatch.p1) + ' vs ' + esc(serverNextMatch.p2) + '</b><br><span style="font-size:11px;color:#f5c368;">' + esc(serverNextMatch.label || serverNextMatch.title || "Server Next") + (serverNextMatch.board ? ' &bull; ' + esc(serverNextMatch.board) : '') + '</span></td><td style="width:76px;text-align:right;"><button class="sm-btn sm-btn-green" onclick="window._d.loadSrv()">Load</button></td></tr></table></div>';
+        }
+      }
+      if (found === 0) {
+        if (totalReady > 0 && boardCode && !showAllBoardsInModal) {
+          h += '<div style="color:#f5c368;padding:14px 8px;font-size:13px;">There are ' + totalReady + ' ready match(es), but none are assigned to board <b>' + esc(boardCode) + '</b>.</div>';
+          h += '<div style="margin-bottom:8px;"><button class="sm-btn sm-btn-green" style="width:100%;padding:9px;" onclick="window._d.toggleShowAllBoards()">Show All Boards (' + totalReady + ')</button></div>';
+        } else {
+          h += '<div style="color:#9bb3a8;padding:18px 8px;font-size:13px;">No queued matches loaded on this device yet.<br>Tap the gear icon (&#9881;) to enter a server IP/URL or edit player names.</div>';
+        }
+      }
+      if (serverEnabled && (serverUrl || resolveServerMode(serverUrl) === "mqtt")) {
+        h += '<div style="margin-top:8px;"><button class="sm-btn" style="width:100%;padding:9px;" onclick="window._d.syncNow()">Sync Matches From Server</button></div>';
+      }
+      h += '<div style="margin-top:10px;"><button class="sm-btn sm-btn-gray" style="width:100%;padding:10px;" onclick="window._d.toggleLoad(false)">Close</button></div>';
+      h += '</div></div></div>';
+    }
+
+    root.innerHTML = h;
+  }
+
+  loadLocal();
+  if (serverUrl) extractParamsFromUrl(serverUrl);
+  render();
+  if (serverEnabled && (serverUrl || resolveServerMode(serverUrl) === "mqtt")) {
+    connectServer();
+  }
+})();
+</script>
+</body>
+</html>
